@@ -44,7 +44,14 @@ def write_entry() -> Path:
 
 
 def main() -> None:
-    write_entry()
+    written = write_entry()
+    # Read-back self-check: prove the file on disk is exactly the
+    # intended line -- valid UTF-8, within the 1-200 character
+    # limit, not only whitespace, and byte-for-byte the same text.
+    text = written.read_bytes().decode("utf-8")
+    assert 1 <= len(text) <= 200, f"entry length {len(text)} out of range"
+    assert text.strip(), "entry is only whitespace"
+    assert text == LINE, "written entry does not match the intended line"
 
 
 if __name__ == "__main__":
